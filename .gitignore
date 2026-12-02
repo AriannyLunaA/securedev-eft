@@ -3,3 +3,4 @@ __pycache__/
 *.db
 bandit_*.txt
 zap_*
+zap.yaml

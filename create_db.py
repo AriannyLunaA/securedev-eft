@@ -1,26 +1,26 @@
 import sqlite3
-import hashlib
+from werkzeug.security import generate_password_hash
 
 conn = sqlite3.connect('example.db')
 c = conn.cursor()
 
+c.execute('DROP TABLE IF EXISTS comments')
+c.execute('DROP TABLE IF EXISTS users')
+
 c.execute('''
     CREATE TABLE users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        username TEXT NOT NULL,
+        username TEXT NOT NULL UNIQUE,
         password TEXT NOT NULL,
         role TEXT NOT NULL
     )
 ''')
 
-def hash_password(password):
-    return hashlib.sha256(password.encode()).hexdigest()
-
 c.execute('''
     INSERT INTO users (username, password, role) VALUES
     ('admin', ?, 'admin'),
     ('user', ?, 'user')
-''', (hash_password('password'), hash_password('password')))
+''', (generate_password_hash('password'), generate_password_hash('password')))
 
 c.execute('''
     CREATE TABLE comments (
@@ -34,4 +34,4 @@ c.execute('''
 conn.commit()
 conn.close()
 
-print("Base de datos y tablas creadas con éxito.")
+print("Base de datos segura inicializada con hashes con salt.")
